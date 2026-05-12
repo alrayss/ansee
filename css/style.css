@@ -1348,7 +1348,7 @@ button { font-family: inherit; }
     width: 100%; height: 4px; 
     background: var(--gold);
 }
-
+/* نص الإعلان */
 .booking-alert-title {
     color: var(--gold); 
     font-weight: 700; 
