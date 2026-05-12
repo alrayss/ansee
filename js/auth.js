@@ -13,7 +13,7 @@ const Auth = {
         this.fbAuth.languageCode = I18n.current === 'ar' ? 'ar' : 'en';
         this.loadSession();
     },
-
+//s
     loadSession() {
         try {
             const s = localStorage.getItem('ency_user');
