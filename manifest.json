@@ -1,0 +1,16 @@
+{
+  "name": "Ency Admin Panel",
+  "short_name": "Ency Admin",
+  "start_url": "/admin.html",
+  "display": "standalone",
+  "background_color": "#0A0A0A",
+  "theme_color": "#D4A373",
+  "description": "لوحة تحكم صالون إنسي",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/1946/1946488.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

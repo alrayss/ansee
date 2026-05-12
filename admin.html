@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ansee Admin</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <style>
+        .admin-layout{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+        .admin-sidebar{background:var(--bg-elevated);border-right:1px solid var(--border);padding:20px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+        [dir="rtl"] .admin-sidebar{border-right:none;border-left:1px solid var(--border)}
+        .admin-sidebar-brand{padding-bottom:20px;border-bottom:1px solid var(--border);margin-bottom:16px}
+        .admin-sidebar-logo{font-size:.95rem;color:var(--gold);font-weight:700;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+        .admin-sidebar-sub{font-size:.7rem;color:var(--text-muted);margin-top:4px}
+        .admin-nav{list-style:none;display:flex;flex-direction:column;gap:2px;flex:1}
+        .admin-nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius-sm);color:var(--text-secondary);cursor:pointer;transition:all .2s;font-size:.8125rem;border:1px solid transparent}
+        .admin-nav-item:hover{background:var(--bg-surface-hover);color:var(--text-primary)}
+        .admin-nav-item.active{background:var(--gold-glow);color:var(--gold);border-color:var(--border-gold)}
+        .admin-main{padding:28px;overflow-y:auto}
+        .admin-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px}
+        .admin-page-title{font-size:1.375rem;font-weight:300}
+        .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:28px}
+        .stat-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:18px}
+        .stat-label{font-size:.625rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em}
+        .stat-value{font-size:1.75rem;font-weight:200;color:var(--gold);margin-top:6px}
+        .table-wrap{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:20px}
+        .table-top{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px}
+        .table-top-title{font-weight:600;font-size:.875rem}
+        .table-filters{display:flex;gap:6px;flex-wrap:wrap}
+        .filter-input{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-xs);padding:5px 10px;color:var(--text-primary);font-size:.75rem;outline:none}
+        .filter-input:focus{border-color:var(--gold)}
+        table{width:100%;border-collapse:collapse}
+        th{text-align:left;padding:10px 14px;font-size:.625rem;color:var(--text-muted);text-transform:uppercase;font-weight:600;border-bottom:1px solid var(--border)}
+        [dir="rtl"] th{text-align:right}
+        td{padding:12px 14px;font-size:.8125rem;border-bottom:1px solid var(--border)}
+        tr:last-child td{border-bottom:none}
+        tr:hover td{background:var(--bg-surface-hover)}
+        .scanner-box{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;max-width:480px}
+        .scanner-viewport{width:100%;aspect-ratio:1;background:var(--bg);border:2px dashed var(--border-gold);border-radius:var(--radius-md);overflow:hidden}
+        .scan-result{margin-top:16px;padding:14px;border-radius:var(--radius-md);text-align:center}
+        .scan-result.ok{background:var(--success-bg);border:1px solid rgba(16,185,129,.2);color:var(--success)}
+        .scan-result.fail{background:var(--danger-bg);border:1px solid rgba(239,68,68,.2);color:var(--danger)}
+        .svc-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+        .svc-form-tri{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+        .admin-tab{display:none}.admin-tab.active{display:block}
+        .customer-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+        .customer-info h4{font-size:.9rem;font-weight:600;margin-bottom:2px}
+        .customer-info p{font-size:.75rem;color:var(--text-muted)}
+        .customer-stats{display:flex;gap:16px}
+        .customer-stat{text-align:center}
+        .customer-stat-val{font-size:1.1rem;font-weight:600;color:var(--gold)}
+        .customer-stat-label{font-size:.625rem;color:var(--text-muted);text-transform:uppercase}
+        .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+        .settings-section{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:16px}
+        .settings-section-title{font-size:.875rem;font-weight:600;color:var(--gold);margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+        @media(max-width:768px){.admin-layout{grid-template-columns:1fr}.admin-sidebar{display:none}.admin-sidebar.open{display:flex;position:fixed;inset:0;z-index:500}.admin-main{padding:16px}.svc-form-grid,.svc-form-tri,.settings-grid{grid-template-columns:1fr}.mob-btn{display:flex!important}}
+        .mob-btn{display:none;background:var(--bg-surface);border:1px solid var(--border);color:var(--text-primary);width:40px;height:40px;border-radius:var(--radius-sm);cursor:pointer;align-items:center;justify-content:center;margin-bottom:16px;font-size:1.2rem}
+        .img-upload-wrap{display:flex;gap:8px;align-items:end}
+        .img-upload-wrap .form-input{flex:1}
+        .img-upload-btn{background:var(--bg-surface-hover);border:1px solid var(--border);color:var(--text-secondary);padding:12px 16px;border-radius:var(--radius-sm);cursor:pointer;font-size:.8rem;white-space:nowrap;transition:all .2s}
+        .img-upload-btn:hover{border-color:var(--gold);color:var(--gold)}
+        .img-preview{width:60px;height:60px;border-radius:var(--radius-sm);object-fit:cover;border:1px solid var(--border)}
+    </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="admin-login" class="admin-login-page">
+    <div class="admin-login-card">
+        <div class="admin-login-logo">✦</div>
+        <h1 class="admin-login-title" data-i18n="adminLogin">Admin Login</h1>
+        <p class="admin-login-sub" data-i18n="adminLoginSub">Enter your admin phone number</p>
+        <div id="adm-phone-step">
+            <div class="form-group" style="text-align:left;">
+                <label class="form-label" data-i18n="phoneNumber">Phone Number</label>
+                <div class="phone-input-wrap" id="adm-phone-wrap">
+                    <div class="phone-prefix"><span class="phone-prefix-flag">🇦🇪</span><span>+971</span></div>
+                    <input type="tel" id="adm-phone" class="phone-input-field" placeholder="50 123 4567" inputmode="numeric" dir="ltr">
+                </div>
+            </div>
+            <button class="btn btn-gold btn-block btn-lg" id="adm-send-btn" onclick="AdminPage.sendOTP()" data-i18n="sendCode">Send Code</button>
+        </div>
+        <div id="adm-otp-step" class="hidden">
+            <div class="otp-info"><p data-i18n="otpTitle">Enter Code</p><span class="text-caption" id="adm-otp-phone"></span></div>
+            <div class="otp-inputs" id="adm-otp-inputs">
+                <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+                <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+                <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+                <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+                <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+                <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+            </div>
+            <button class="btn btn-gold btn-block btn-lg" id="adm-verify-btn" onclick="AdminPage.verifyOTP()" data-i18n="verifyCode">Verify</button>
+            <button class="btn btn-ghost btn-block mt-3" onclick="AdminPage.reset()" data-i18n="changeNumber">Change Number</button>
+        </div>
+        <div style="margin-top:24px;"><a href="index.html" class="btn btn-ghost btn-block" data-i18n="returnToSite">← Return to Website</a></div>
+        <div style="display:flex;justify-content:center;gap:8px;margin-top:16px;">
+            <button class="nav-btn" onclick="I18n.toggle();I18n.apply();">🌐</button>
+            <button class="nav-btn" onclick="const n=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';document.documentElement.setAttribute('data-theme',n);localStorage.setItem('ency_theme',n);">🌓</button>
+        </div>
+    </div>
+</div>
+
+<!-- PANEL -->
+<div id="admin-panel" class="hidden">
+    <div class="admin-layout">
+        <aside class="admin-sidebar" id="admin-sidebar">
+            <div class="admin-sidebar-brand"><div class="admin-sidebar-logo"><span>✦</span> <span data-i18n="adminLogin">Ency Admin</span></div><div class="admin-sidebar-sub">Khorfakkan</div></div>
+            <ul class="admin-nav">
+                <li class="admin-nav-item active" onclick="Admin.tab('dashboard',this)"><span>📊</span> <span data-i18n="dashboard">Dashboard</span></li>
+                <li class="admin-nav-item" onclick="Admin.tab('bookings',this)"><span>📋</span> <span data-i18n="bookings">Bookings</span></li>
+                <li class="admin-nav-item" onclick="Admin.tab('customers',this)"><span>👥</span> <span data-i18n="customers">Customers</span></li>
+                <li class="admin-nav-item" onclick="Admin.tab('services',this)"><span>💅</span> <span data-i18n="services">Services</span></li>
+                <li class="admin-nav-item" onclick="Admin.tab('scanner',this)"><span>📷</span> <span data-i18n="qrScanner">QR Scanner</span></li>
+                <li class="admin-nav-item" onclick="Admin.tab('settings',this)"><span>⚙️</span> <span data-i18n="settings">Settings</span></li>
+                <li class="admin-nav-item" onclick="Admin.tab('audit',this)"><span>📜</span> <span data-i18n="auditLog">Audit Log</span></li>
+            </ul>
+            <div style="margin-top:auto;padding-top:14px;border-top:1px solid var(--border);display:flex;gap:6px;">
+                <button class="nav-btn" onclick="I18n.toggle();Admin.refresh();">🌐</button>
+                <button class="nav-btn" onclick="const n=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';document.documentElement.setAttribute('data-theme',n);">🌓</button>
+                <button class="nav-btn nav-btn-danger" onclick="AdminPage.logout()">⏻</button>
+            </div>
+        </aside>
+        <main class="admin-main">
+            <button class="mob-btn" onclick="document.getElementById('admin-sidebar').classList.toggle('open')">☰</button>
+
+            <!-- DASHBOARD -->
+            <div id="tab-dashboard" class="admin-tab active">
+                <div class="admin-topbar"><h1 class="admin-page-title" data-i18n="dashboard">Dashboard</h1><span class="text-caption" id="admin-today"></span></div>
+<button id="enable-alerts-btn" class="btn btn-outline btn-sm mt-2" onclick="Admin.enableAlerts()" style="border-color: var(--info); color: var(--info);" data-i18n="enableAlerts">🔔 تفعيل التنبيهات والصوت</button>                <div class="stats-grid" id="stats-grid"></div>
+                <div class="table-wrap"><div class="table-top"><span class="table-top-title" data-i18n="todayBookings">Today's Bookings</span></div><div style="overflow-x:auto;"><table><thead><tr><th data-i18n="customer">Customer</th><th data-i18n="service">Service</th><th data-i18n="time">Time</th><th data-i18n="status">Status</th><th data-i18n="actions">Actions</th></tr></thead><tbody id="today-tbody"></tbody></table></div></div>
+            </div>
+
+            <!-- BOOKINGS -->
+            <div id="tab-bookings" class="admin-tab">
+                <div class="admin-topbar"><h1 class="admin-page-title" data-i18n="allBookings">All Bookings</h1></div>
+                <div class="table-wrap"><div class="table-top"><span class="table-top-title" data-i18n="bookings">Bookings</span><div class="table-filters"><input type="date" id="f-date" class="filter-input" onchange="Admin.loadBookings()"><select id="f-status" class="filter-input" onchange="Admin.loadBookings()"><option value="">All</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="canceled">Canceled</option><option value="attended">Attended</option></select></div></div><div style="overflow-x:auto;"><table><thead><tr><th data-i18n="customer">Customer</th><th data-i18n="phone">Phone</th><th data-i18n="service">Service</th><th data-i18n="date">Date</th><th data-i18n="time">Time</th><th data-i18n="status">Status</th><th data-i18n="actions">Actions</th></tr></thead><tbody id="all-tbody"></tbody></table></div></div>
+            </div>
+
+            <!-- CUSTOMERS -->
+            <div id="tab-customers" class="admin-tab">
+                <div class="admin-topbar"><h1 class="admin-page-title" data-i18n="customers">Customers</h1><span class="text-caption" id="customer-count"></span></div>
+                <div class="form-group" style="max-width:400px;margin-bottom:20px;">
+                    <input type="text" id="customer-search" class="form-input" placeholder="Search by name or phone..." oninput="Admin.searchCustomers(this.value)">
+                </div>
+                <div id="customers-list"></div>
+            </div>
+
+            <!-- SERVICES -->
+            <div id="tab-services" class="admin-tab">
+                <div class="admin-topbar"><h1 class="admin-page-title" data-i18n="services">Services</h1><button class="btn btn-gold btn-sm" onclick="Admin.svcForm()" data-i18n="newService">+ New Service</button></div>
+                <div id="svc-list"></div>
+            </div>
+
+            <!-- SCANNER -->
+            <div id="tab-scanner" class="admin-tab">
+                <div class="admin-topbar"><h1 class="admin-page-title" data-i18n="scanTitle">QR Scanner</h1></div>
+                <div class="scanner-box" style="max-width: 500px;">
+                    <div class="form-group" style="padding-bottom: 20px; border-bottom: 1px solid var(--border);">
+                        <label class="form-label text-gold">إدخال كود الحجز يدوياً (6 حروف)</label>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="manual-code-input" class="form-input" placeholder="مثال: AB12CD" style="text-transform: uppercase; font-weight: bold; letter-spacing: 2px;">
+                            <button class="btn btn-gold" onclick="Admin.manualCheckin()">تأكيد</button>
+                        </div>
+                    </div>
+                    
+                    <p class="text-caption mb-4 mt-4" data-i18n="scanInstruction">أو قم بمسح الباركود بالكاميرا</p>
+                    <div class="scanner-viewport" id="qr-reader"></div>
+                    <div id="scan-result" class="hidden"></div>
+                    <button class="btn btn-outline btn-block mt-4" id="scan-btn" onclick="Admin.toggleScanner()" data-i18n="startScanner">Start Scanner</button>
+                </div>
+            </div>
+
+<div id="tab-settings" class="admin-tab">
+    <div class="admin-topbar">
+        <h1 class="admin-page-title">⚙️ الإعدادات الاحترافية</h1>
+        <button id="pwa-install-btn" class="btn btn-gold hidden" style="gap:10px;">📲 تثبيت لوحة التحكم كبرنامج</button>
+    </div>
+    
+    <div class="settings-section">
+    <div class="settings-section-title">🎨 إدارة الإعلان العلوي</div>
+    <div class="form-group">
+        <label class="form-label">نص الإعلان</label>
+        <input type="text" id="s-banner-text" class="form-input" placeholder="اكتب إعلانك هنا...">
+    </div>
+    <div class="svc-form-grid">
+        <div class="form-group">
+            <label class="form-label">ستايل التصميم</label>
+            <select id="s-banner-type" class="form-input">
+                <option value="info">هادئ (يتبع لون الثيم)</option>
+                <option value="gold">ذهبي (للعروض القوية)</option>
+                <option value="dark">أسود ملكي (فخامة)</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label">الحالة</label>
+            <select id="s-banner-active" class="form-input">
+                <option value="false">مخفي</option>
+                <option value="true">ظاهر للجميع</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+    <div class="settings-section">
+        <div class="settings-section-title">🕐 مواعيد العمل والسعة</div>
+        <div class="settings-grid">
+            <div class="form-group"><label class="form-label">وقت الفتح</label><input type="time" id="s-open" class="form-input"></div>
+            <div class="form-group"><label class="form-label">وقت الإغلاق</label><input type="time" id="s-close" class="form-input"></div>
+            <div class="form-group"><label class="form-label">الفاصل بين المواعيد (دقائق)</label><input type="number" id="s-interval" class="form-input"></div>
+            <div class="form-group"><label class="form-label">مدة الخدمة الافتراضية (دقيقة)</label><input type="number" id="s-global-dur" class="form-input"></div>
+            <div class="form-group"><label class="form-label">السعة (عدد الزباين بوقت واحد)</label><input type="number" id="s-global-cap" class="form-input"></div>
+        </div>
+    </div>
+
+    <div class="settings-section">
+    <div class="settings-section-title">📅 جدول أوقات العمل الأسبوعي</div>
+    <p class="text-caption mb-4">حدد ساعات العمل لكل يوم بشكل منفصل. الأيام غير المحددة ستعتبر "إجازة".</p>
+    
+    <div id="weekly-schedule-container" class="settings-grid" style="grid-template-columns: 1fr;">
+        </div>
+</div>
+<div class="settings-section mt-4">
+    <div class="settings-section-title">🌟 أوقات استثنائية لتواريخ معينة (Exceptions)</div>
+    <p class="text-caption mb-4">استخدم هذا القسم لتحديد أوقات عمل مختلفة لفترة معينة (مثال: من 20 الشهر إلى 23 الشهر بوقت مختلف).</p>
+    
+    <div class="svc-form-grid" style="align-items: end; background: var(--bg-surface-hover); padding: 16px; border-radius: var(--radius-md); border: 1px dashed var(--border-gold);">
+        <div class="form-group mb-0"><label class="form-label">من تاريخ</label><input type="date" id="exc-start" class="form-input"></div>
+        <div class="form-group mb-0"><label class="form-label">إلى تاريخ</label><input type="date" id="exc-end" class="form-input"></div>
+        <div class="form-group mb-0"><label class="form-label">وقت الفتح</label><input type="time" id="exc-open" class="form-input"></div>
+        <div class="form-group mb-0"><label class="form-label">وقت الإغلاق</label><input type="time" id="exc-close" class="form-input"></div>
+        <button class="btn btn-gold" onclick="Admin.addScheduleException()">+ إضافة</button>
+    </div>
+    
+    <div id="exceptions-list" class="mt-4" style="display: flex; flex-direction: column; gap: 8px;">
+        </div>
+</div>
+
+    <div class="settings-section">
+        <div class="settings-section-title">📅 نظام التواريخ المتاحة للزباين</div>
+        <div class="form-group">
+            <select id="s-booking-mode" class="form-input" onchange="document.getElementById('rolling-mode-settings').style.display = this.value === 'rolling' ? 'block' : 'none'; document.getElementById('custom-mode-settings').style.display = this.value === 'custom' ? 'block' : 'none';">
+                <option value="rolling">مفتوح (تتجدد تلقائياً كل يوم)</option>
+                <option value="custom">فترة مخصصة (تحديد من وإلى)</option>
+            </select>
+        </div>
+        
+        <div id="rolling-mode-settings">
+            <div class="form-group">
+                <label class="form-label">كم يوم للأمام يقدر الزبون يحجز؟</label>
+                <input type="number" id="s-days" class="form-input">
+            </div>
+        </div>
+
+        <div id="custom-mode-settings" style="display: none;">
+            <div class="svc-form-grid">
+                <div class="form-group"><label class="form-label">بداية الحجوزات (من)</label><input type="date" id="s-custom-start" class="form-input"></div>
+                <div class="form-group"><label class="form-label">نهاية الحجوزات (إلى)</label><input type="date" id="s-custom-end" class="form-input"></div>
+            </div>
+        </div>
+
+        <div class="form-group mt-3">
+            <label class="form-label text-danger">تواريخ مغلقة (Blackout Dates)</label>
+            <input type="text" id="s-blackout" class="form-input" placeholder="مثال: 2026-04-15, 2026-04-16">
+            <p class="form-hint">افصل بين التواريخ بفاصلة. لن تظهر للزباين نهائياً.</p>
+        </div>
+    </div>
+
+    <div class="settings-section">
+        <div class="settings-section-title">🎨 المظهر العام</div>
+        <div class="settings-grid">
+            <div class="form-group">
+                <label class="form-label">لون الثيم (Theme Color)</label>
+                <select id="s-theme-color" class="form-input">
+                    <option value="signature">Signature (رمادي وبيج)</option>
+                    <option value="rose">Rose Gold (وردي فخم)</option>
+                    <option value="pearl">Classic Pearl (لؤلؤي وذهبي)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">نقشة الخلفية (Texture)</label>
+                <select id="s-theme-texture" class="form-input">
+                    <option value="noise">Noise (محبب ومطفي)</option>
+                    <option value="floral">Floral (زخارف خفيفة)</option>
+                    <option value="marble">Marble (رخامي)</option>
+                    <option value="none">بدون نقشة (سادة)</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="settings-section">
+        <div class="settings-section-title">📍 الموقع والتنبيهات</div>
+        <div class="settings-grid">
+            <div class="form-group"><label class="form-label">رابط خرائط جوجل</label><input type="text" id="s-loc-url" class="form-input"></div>
+            <div class="form-group"><label class="form-label">تذكير واتساب (ساعات قبل)</label><input type="number" id="s-wa" class="form-input"></div>
+            <input type="hidden" id="s-loc-en"><input type="hidden" id="s-loc-ar"><input type="hidden" id="s-loc-lat"><input type="hidden" id="s-loc-lng">
+        </div>
+    </div>
+
+    <button class="btn btn-gold btn-block btn-lg" onclick="Admin.saveSettings()">حفظ كافة التغييرات 💾</button>
+    
+    <div style="margin-top: 48px; border-top: 1px dashed var(--danger); padding-top: 24px;">
+        <button class="btn btn-danger btn-block" onclick="Admin.factoryReset()">🗑️ مسح جميع البيانات للإطلاق الرسمي (Danger Zone)</button>
+    </div>
+</div>
+
+            <!-- AUDIT -->
+            <div id="tab-audit" class="admin-tab">
+                <div class="admin-topbar"><h1 class="admin-page-title" data-i18n="auditLog">Audit Log</h1></div>
+                <div class="table-wrap"><div style="overflow-x:auto;"><table><thead><tr><th>Action</th><th>Entity</th><th>Details</th><th>Time</th></tr></thead><tbody id="audit-tbody"></tbody></table></div></div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- SERVICE MODAL -->
+<div id="svc-modal" class="modal-overlay" onclick="if(event.target===this)Admin.closeModal('svc-modal')">
+    <div class="modal" style="max-width:580px;">
+        <div class="modal-header"><h3 class="modal-title" id="svc-modal-title">Service</h3><button class="modal-close" onclick="Admin.closeModal('svc-modal')">✕</button></div>
+        <div class="modal-body">
+    <input type="hidden" id="svc-id">
+    <div class="svc-form-grid">
+        <div class="form-group"><label class="form-label">الاسم (EN)</label><input type="text" id="svc-nen" class="form-input"></div>
+        <div class="form-group"><label class="form-label">الاسم (AR)</label><input type="text" id="svc-nar" class="form-input" dir="rtl"></div>
+        <div class="form-group"><label class="form-label">الوصف (EN)</label><input type="text" id="svc-den" class="form-input"></div>
+        <div class="form-group"><label class="form-label">الوصف (AR)</label><input type="text" id="svc-dar" class="form-input" dir="rtl"></div>
+        <div class="form-group"><label class="form-label">السعر (AED)</label><input type="number" id="svc-price" class="form-input"></div>
+        <div class="form-group">
+            <label class="form-label">الأيقونة (Icon)</label>
+            <select id="svc-icon" class="form-input">
+                <option value="sparkle">✨ Sparkle</option>
+                <option value="nail">💅 Nail</option>
+                <option value="gem">💎 Gem</option>
+                <option value="drop">💧 Drop</option>
+                <option value="heart">🤍 Heart</option>
+                <option value="circle">⭕ Circle</option>
+                <option value="square">🔲 Square</option>
+            </select>
+        </div>
+    </div>
+    
+    <div style="padding: 16px; background: var(--bg-surface-hover); border-radius: 12px; border: 1px solid var(--border); margin-bottom: 20px; margin-top: 10px;">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer; margin-bottom: 12px;">
+            <input type="checkbox" id="svc-active" onchange="document.getElementById('svc-disable-fields').classList.toggle('hidden', !this.checked)">
+            <span style="font-weight: 600;">الخدمة نشطة ومتاحة للحجز</span>
+        </label>
+        
+        <div id="svc-disable-fields" class="hidden">
+            <div class="form-group">
+                <label class="form-label text-danger">سبب الإيقاف (يظهر للزبون)</label>
+                <input type="text" id="svc-disable-reason" class="form-input" placeholder="مثال: الموظفة في إجازة سنوية">
+            </div>
+            <div class="form-group">
+                <label class="form-label">موعد العودة التقريبي</label>
+                <input type="text" id="svc-disable-eta" class="form-input" placeholder="مثال: تتوفر يوم الاثنين القادم">
+            </div>
+        </div>
+    </div>
+</div>
+        <div style="padding:0 24px 24px;display:flex;gap:12px;justify-content:flex-end;">
+            <button class="btn btn-ghost" onclick="Admin.closeModal('svc-modal')">Cancel</button>
+            <button class="btn btn-gold" onclick="Admin.saveSvc()">Save</button>
+        </div>
+    </div>
+</div>
+
+<!-- CUSTOMER DETAIL MODAL -->
+<div id="customer-modal" class="modal-overlay" onclick="if(event.target===this)Admin.closeModal('customer-modal')">
+    <div class="modal" style="max-width:600px;">
+        <div class="modal-header"><h3 class="modal-title" id="cust-modal-title">Customer</h3><button class="modal-close" onclick="Admin.closeModal('customer-modal')">✕</button></div>
+        <div class="modal-body" id="cust-modal-body"></div>
+    </div>
+</div>
+
+<div id="cust-edit-modal" class="modal-overlay" onclick="if(event.target===this)Admin.closeModal('cust-edit-modal')">
+    <div class="modal" style="max-width:400px;">
+        <div class="modal-header">
+            <h3 class="modal-title">تعديل بيانات الزبون</h3>
+            <button class="modal-close" onclick="Admin.closeModal('cust-edit-modal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="ce-id">
+            <div class="form-group">
+                <label class="form-label">الاسم</label>
+                <input type="text" id="ce-name" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">رقم الهاتف</label>
+                <input type="text" id="ce-phone" class="form-input" dir="ltr">
+            </div>
+            
+            <button class="btn btn-gold btn-block mt-4 btn-lg" onclick="Admin.saveCustomer()">حفظ التعديلات</button>
+        </div>
+    </div>
+</div>
+
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="js/firebase-config.js"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/admin.js"></script>
+
+<script>
+const AdminPage={
+    async sendOTP(){
+        const raw=document.getElementById('adm-phone').value.trim();
+        if(!raw||raw.length<7){document.getElementById('adm-phone-wrap').classList.add('error');return;}
+        document.getElementById('adm-phone-wrap').classList.remove('error');
+        const btn=document.getElementById('adm-send-btn');
+        btn.disabled=true;btn.innerHTML='<div class="spinner" style="width:18px;height:18px;border-width:2px;"></div>';
+        const r=await Auth.sendOTP(raw,'adm-send-btn');
+        btn.disabled=false;btn.textContent=I18n.t('sendCode');
+        if(!r.ok){this.toast(r.err,'error');return;}
+        this.toast(I18n.t('otpSent'),'success');
+        document.getElementById('adm-phone-step').classList.add('hidden');
+        document.getElementById('adm-otp-step').classList.remove('hidden');
+        document.getElementById('adm-otp-phone').textContent=r.phone;
+        document.querySelector('#adm-otp-inputs .otp-box').focus();
+    },
+    async verifyOTP(){
+        let otp='';document.querySelectorAll('#adm-otp-inputs .otp-box').forEach(b=>otp+=b.value);
+        if(otp.length!==6)return;
+        const btn=document.getElementById('adm-verify-btn');
+        btn.disabled=true;btn.innerHTML='<div class="spinner" style="width:18px;height:18px;border-width:2px;"></div>';
+        const r=await Auth.verifyAdmin(otp);
+        btn.disabled=false;btn.textContent=I18n.t('verifyCode');
+        if(!r.ok){this.toast(r.err==='access_denied'?I18n.t('accessDenied'):r.err,'error');return;}
+        document.getElementById('admin-login').classList.add('hidden');
+        document.getElementById('admin-panel').classList.remove('hidden');
+        Admin.init();
+    },
+    reset(){document.getElementById('adm-phone-step').classList.remove('hidden');document.getElementById('adm-otp-step').classList.add('hidden');document.getElementById('adm-phone').value='';document.querySelectorAll('#adm-otp-inputs .otp-box').forEach(b=>b.value='');},
+logout() {
+        CustomConfirm.show(I18n.current === 'ar' ? 'هل أنت متأكد من تسجيل الخروج؟' : 'Are you sure you want to log out?', () => {
+            Auth.logout();
+            document.getElementById('admin-panel').classList.add('hidden');
+            document.getElementById('admin-login').classList.remove('hidden');
+            this.reset();
+        });
+    },    toast(m,t='success'){const c=document.getElementById('toast-container'),el=document.createElement('div');el.className=`toast toast-${t}`;el.innerHTML=`<span>${t==='success'?'✓':'✕'}</span><span>${m}</span>`;c.appendChild(el);setTimeout(()=>el.remove(),4200);}
+};
+
+document.addEventListener('DOMContentLoaded',()=>{
+    const s=localStorage.getItem('ency_theme');if(s)document.documentElement.setAttribute('data-theme',s);
+    I18n.apply();Auth.init();
+    const boxes=document.querySelectorAll('#adm-otp-inputs .otp-box');
+    boxes.forEach((box,i)=>{
+        box.addEventListener('input',e=>{if(e.target.value&&i<boxes.length-1)boxes[i+1].focus();if(e.target.value&&i===boxes.length-1)AdminPage.verifyOTP();});
+        box.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!box.value&&i>0)boxes[i-1].focus();});
+        box.addEventListener('paste',e=>{e.preventDefault();const p=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,6);p.split('').forEach((c,idx)=>{if(boxes[idx])boxes[idx].value=c;});if(p.length===6)AdminPage.verifyOTP();});
+    });
+    if(Auth.isLoggedIn()&&Auth.isAdmin()){document.getElementById('admin-login').classList.add('hidden');document.getElementById('admin-panel').classList.remove('hidden');Admin.init();}
+});
+</script>
+</body>
+</html>

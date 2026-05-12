@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirm Booking | Ency</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+    <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;">
+        <div style="max-width:400px;width:100%;text-align:center;" id="cc">
+            <div class="spinner" style="margin:0 auto;"></div>
+            <p class="text-caption mt-4">Processing...</p>
+        </div>
+    </div>
+    <script src="js/supabase-config.js"></script>
+    <script>
+    (async()=>{
+        const p=new URLSearchParams(location.search), token=p.get('token'), action=p.get('action'), c=document.getElementById('cc');
+        if(!token||!action){c.innerHTML='<div style="font-size:3rem;">⚠️</div><h2 style="color:var(--danger);margin-top:16px;">Invalid Link</h2>';return;}
+        try{
+            const fn=action==='confirm'?'confirm_via_link':'cancel_via_link';
+            const{data}=await supabase.rpc(fn,{p_qr_token:token});
+            if(data?.success){
+                if(action==='confirm'){
+                    c.innerHTML='<div class="confirm-icon" style="margin:0 auto 24px;">✓</div><h2 style="color:var(--success);font-weight:300;">Booking Confirmed!</h2><p class="text-caption mt-2 mb-4">Here is your entry QR:</p><div class="qr-container" style="display:inline-block;"><div id="cqr"></div></div><div class="screenshot-hint mt-4">📸 Screenshot this QR</div>';
+                    setTimeout(()=>{new QRCode(document.getElementById('cqr'),{text:token,width:200,height:200,colorDark:'#0A0A0A',colorLight:'#FFFFFF',correctLevel:QRCode.CorrectLevel.H});},100);
+                } else {
+                    c.innerHTML='<div style="font-size:3rem;margin-bottom:16px;">👋</div><h2 style="font-weight:300;">Booking Canceled</h2><p class="text-caption mt-2">Your slot has been freed.</p><a href="index.html" class="btn btn-outline mt-4">Visit Ency</a>';
+                }
+            } else {
+                c.innerHTML=`<div style="font-size:3rem;margin-bottom:16px;">⚠️</div><h2 style="color:var(--warning);font-weight:300;">Already Processed</h2><p class="text-caption mt-2">${data?.error||'This booking was already handled.'}</p>`;
+            }
+        }catch(e){
+            c.innerHTML='<div style="font-size:3rem;margin-bottom:16px;">❌</div><h2 style="color:var(--danger);">Error</h2><p class="text-caption mt-2">Something went wrong.</p>';
+        }
+    })();
+    </script>
+</body>
+</html>

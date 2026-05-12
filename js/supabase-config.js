@@ -1,0 +1,3 @@
+const SUPABASE_URL = 'https://cjerxsnsrbkbdqykztja.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNqZXJ4c25zcmJrYmRxeWt6dGphIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE5MTY1MDksImV4cCI6MjA4NzQ5MjUwOX0.2WQQb1Umz-iL1EmtQy6TJy6WQA_wYK7VntnXL2trqq0';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
