@@ -364,6 +364,7 @@ return `<div class="card" style="cursor:default; padding: 20px;">
 
     svcForm(s) {
         document.getElementById('svc-id').value = s?.id || '';
+        document.getElementById('svc-category').value = s?.category || 'general';
         document.getElementById('svc-nen').value = s?.name_en || '';
         document.getElementById('svc-nar').value = s?.name_ar || '';
         document.getElementById('svc-den').value = s?.description_en || '';
@@ -409,6 +410,7 @@ document.getElementById('svc-disable-fields').classList.toggle('hidden', s ? s.i
         const id = document.getElementById('svc-id').value;
         const p = {
             name_en: document.getElementById('svc-nen').value.trim(),
+            category: document.getElementById('svc-category').value,
             name_ar: document.getElementById('svc-nar').value.trim(),
             description_en: document.getElementById('svc-den').value.trim(),
             description_ar: document.getElementById('svc-dar').value.trim(),
@@ -509,7 +511,8 @@ Object.keys(schedule).forEach(day => {
         document.documentElement.setAttribute('data-theme-color', m.theme_color || 'signature');
         document.documentElement.setAttribute('data-texture', m.theme_texture || 'noise');
         document.getElementById('s-global-dur').value = m.global_duration || '60';
-        document.getElementById('s-global-cap').value = m.global_capacity || '1';
+        document.getElementById('s-cap-ped').value = m.cap_pedicure || '5';
+document.getElementById('s-cap-gen').value = m.cap_general || '3';
         document.getElementById('s-banner-text').value = m.banner_text || '';
 document.getElementById('s-banner-type').value = m.banner_type || 'info';
 document.getElementById('s-banner-active').value = m.banner_active || 'false';
@@ -545,6 +548,8 @@ document.getElementById('s-banner-active').value = m.banner_active || 'false';
         const updates = [
             { key: 'open_time', value: document.getElementById('s-open')?.value || '10:00' },
             { key: 'schedule_exceptions_json', value: JSON.stringify(this.scheduleExceptions) },
+            { key: 'cap_pedicure', value: document.getElementById('s-cap-ped').value },
+{ key: 'cap_general', value: document.getElementById('s-cap-gen').value },
             { key: 'close_time', value: document.getElementById('s-close')?.value || '23:59' },
             { key: 'slot_interval_minutes', value: document.getElementById('s-interval')?.value || '30' },
             { key: 'booking_days_ahead', value: document.getElementById('s-days')?.value || '14' },

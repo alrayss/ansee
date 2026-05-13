@@ -204,6 +204,7 @@
             </select>
         </div>
     </div>
+    
 </div>
 <!--  f-->
     <div class="settings-section">
@@ -213,7 +214,8 @@
             <div class="form-group"><label class="form-label">وقت الإغلاق</label><input type="time" id="s-close" class="form-input"></div>
             <div class="form-group"><label class="form-label">الفاصل بين المواعيد (دقائق)</label><input type="number" id="s-interval" class="form-input"></div>
             <div class="form-group"><label class="form-label">مدة الخدمة الافتراضية (دقيقة)</label><input type="number" id="s-global-dur" class="form-input"></div>
-            <div class="form-group"><label class="form-label">السعة (عدد الزباين بوقت واحد)</label><input type="number" id="s-global-cap" class="form-input"></div>
+            <div class="form-group"><label class="form-label text-gold">سعة مقاعد البدكير</label><input type="number" id="s-cap-ped" class="form-input"></div>
+            <div class="form-group"><label class="form-label text-info">سعة المقاعد العامة (باقي الخدمات)</label><input type="number" id="s-cap-gen" class="form-input"></div>
         </div>
     </div>
 
@@ -318,47 +320,62 @@
     </div>
 </div>
 
-<!-- SERVICE MODAL -->
 <div id="svc-modal" class="modal-overlay" onclick="if(event.target===this)Admin.closeModal('svc-modal')">
     <div class="modal" style="max-width:580px;">
         <div class="modal-header"><h3 class="modal-title" id="svc-modal-title">Service</h3><button class="modal-close" onclick="Admin.closeModal('svc-modal')">✕</button></div>
         <div class="modal-body">
-    <input type="hidden" id="svc-id">
-    <div class="svc-form-grid">
-        <div class="form-group"><label class="form-label">الاسم (EN)</label><input type="text" id="svc-nen" class="form-input"></div>
-        <div class="form-group"><label class="form-label">الاسم (AR)</label><input type="text" id="svc-nar" class="form-input" dir="rtl"></div>
-        <div class="form-group"><label class="form-label">الوصف (EN)</label><input type="text" id="svc-den" class="form-input"></div>
-        <div class="form-group"><label class="form-label">الوصف (AR)</label><input type="text" id="svc-dar" class="form-input" dir="rtl"></div>
-        <div class="form-group"><label class="form-label">السعر (AED)</label><input type="number" id="svc-price" class="form-input"></div>
-        <div class="form-group">
-            <label class="form-label">الأيقونة (Icon)</label>
-            <select id="svc-icon" class="form-input">
-                <option value="sparkle">✨ Sparkle</option>
-                <option value="nail">💅 Nail</option>
-                <option value="gem">💎 Gem</option>
-                <option value="drop">💧 Drop</option>
-                <option value="heart">🤍 Heart</option>
-                <option value="circle">⭕ Circle</option>
-                <option value="square">🔲 Square</option>
-            </select>
+            <input type="hidden" id="svc-id">
+            
+            <div class="form-group" style="margin-bottom: 16px;">
+                <label class="form-label text-gold">قسم الخدمة (لتوزيع الكراسي)</label>
+                <select id="svc-category" class="form-input">
+                    <option value="general">المقاعد العامة (باقي الخدمات)</option>
+                    <option value="pedicure">مقاعد البدكير المخصصة</option>
+                </select>
+            </div>
+
+            <div class="svc-form-grid">
+                <div class="form-group"><label class="form-label">الاسم (EN)</label><input type="text" id="svc-nen" class="form-input"></div>
+                <div class="form-group"><label class="form-label">الاسم (AR)</label><input type="text" id="svc-nar" class="form-input" dir="rtl"></div>
+                <div class="form-group"><label class="form-label">الوصف (EN)</label><input type="text" id="svc-den" class="form-input"></div>
+                <div class="form-group"><label class="form-label">الوصف (AR)</label><input type="text" id="svc-dar" class="form-input" dir="rtl"></div>
+                <div class="form-group"><label class="form-label">السعر (AED)</label><input type="number" id="svc-price" class="form-input"></div>
+                <div class="form-group">
+                    <label class="form-label">الأيقونة (Icon)</label>
+                    <select id="svc-icon" class="form-input">
+                        <option value="sparkle">✨ Sparkle</option>
+                        <option value="nail">💅 Nail</option>
+                        <option value="gem">💎 Gem</option>
+                        <option value="drop">💧 Drop</option>
+                        <option value="heart">🤍 Heart</option>
+                        <option value="circle">⭕ Circle</option>
+                        <option value="square">🔲 Square</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div style="padding: 16px; background: var(--bg-surface-hover); border-radius: 12px; border: 1px solid var(--border); margin-bottom: 20px; margin-top: 10px;">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer; margin-bottom: 12px;">
+                    <input type="checkbox" id="svc-active" onchange="document.getElementById('svc-disable-fields').classList.toggle('hidden', !this.checked)">
+                    <span style="font-weight: 600;">الخدمة نشطة ومتاحة للحجز</span>
+                </label>
+                
+                <div id="svc-disable-fields" class="hidden">
+                    <div class="form-group">
+                        <label class="form-label text-danger">سبب الإيقاف (يظهر للزبون)</label>
+                        <input type="text" id="svc-disable-reason" class="form-input" placeholder="مثال: الموظفة في إجازة سنوية">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">موعد العودة التقريبي</label>
+                        <input type="text" id="svc-disable-eta" class="form-input" placeholder="مثال: تتوفر يوم الاثنين القادم">
+                    </div>
+                </div>
+            </div>
         </div>
-    </div>
-    
-    <div style="padding: 16px; background: var(--bg-surface-hover); border-radius: 12px; border: 1px solid var(--border); margin-bottom: 20px; margin-top: 10px;">
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer; margin-bottom: 12px;">
-            <input type="checkbox" id="svc-active" onchange="document.getElementById('svc-disable-fields').classList.toggle('hidden', !this.checked)">
-            <span style="font-weight: 600;">الخدمة نشطة ومتاحة للحجز</span>
-        </label>
         
-        <div id="svc-disable-fields" class="hidden">
-            <div class="form-group">
-                <label class="form-label text-danger">سبب الإيقاف (يظهر للزبون)</label>
-                <input type="text" id="svc-disable-reason" class="form-input" placeholder="مثال: الموظفة في إجازة سنوية">
-            </div>
-            <div class="form-group">
-                <label class="form-label">موعد العودة التقريبي</label>
-                <input type="text" id="svc-disable-eta" class="form-input" placeholder="مثال: تتوفر يوم الاثنين القادم">
-            </div>
+        <div style="padding:0 24px 24px;display:flex;gap:12px;justify-content:flex-end;">
+            <button class="btn btn-ghost" onclick="Admin.closeModal('svc-modal')">Cancel</button>
+            <button class="btn btn-gold" onclick="Admin.saveSvc()">Save</button>
         </div>
     </div>
 </div>
