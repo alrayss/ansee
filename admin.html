@@ -15,7 +15,7 @@
         };
         var broken = false, started = false;
         // early.js only sets colors before the first paint, the page works without it
-        function ours(address) { return /(^|\/)r2\//.test(address || '') && !/early\.js/.test(address); }
+        function ours(address) { return /(^|\/)r3\//.test(address || '') && !/early\.js/.test(address); }
         addEventListener('error', function (e) {
             if (started) return;
             var el = e.target, address = el && el.getAttribute ? el.getAttribute('src') || el.getAttribute('href') : e.filename;
@@ -44,12 +44,12 @@
             root.dir = t.dir;
             Array.prototype.forEach.call(document.body.children, function (el) { el.style.setProperty('display', 'none', 'important'); el.inert = true; });
             box.id = 'page-stopped';
-            box.style.cssText = 'position:fixed;inset:0;z-index:99999;overflow:auto;padding:64px 20px;background:#F3EFEA;color:#1A1A19;font:16px/1.7 system-ui,sans-serif;text-align:start';
+            box.style.cssText = 'position:fixed;inset:0;z-index:99999;overflow:auto;padding:64px 20px;background:#FBF5F4;color:#1A1A19;font:16px/1.7 system-ui,sans-serif;text-align:start';
             function add(tag, words, style) { var el = document.createElement(tag); el.textContent = words; el.style.cssText = 'display:block;max-width:32rem;margin:0 auto 16px;' + style; box.appendChild(el); return el; }
             var title = add('h1', t.title, 'font-size:1.5rem;line-height:1.4;font-weight:600;color:#1A1A19;outline:none');
             add('p', t.body, 'color:#1A1A19');
             add('p', t.later, 'color:#1A1A19');
-            var button = add('button', t.button, 'width:100%;min-height:52px;margin-top:24px;border:0;border-radius:6px;background:#33332F;color:#fff;font:600 16px system-ui,sans-serif;cursor:pointer');
+            var button = add('button', t.button, 'width:100%;min-height:52px;margin-top:24px;border:0;border-radius:6px;background:#5F1028;color:#fff;font:600 16px system-ui,sans-serif;cursor:pointer');
             button.type = 'button';
             button.onclick = function () { location.reload(); };
             document.body.appendChild(box);
@@ -58,9 +58,9 @@
         });
     })();
     </script>
-    <script src="r2/js/early.js"></script>
-    <link rel="stylesheet" href="r2/css/style.css">
-    <link rel="stylesheet" href="r2/css/admin.css">
+    <script src="r3/js/early.js"></script>
+    <link rel="stylesheet" href="r3/css/style.css">
+    <link rel="stylesheet" href="r3/css/admin.css">
     <link rel="manifest" href="manifest-admin.json">
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
@@ -284,7 +284,7 @@
 
                 <fieldset data-panel="look" class="hidden">
                     <div class="grid-2">
-                        <div class="form-group"><label class="form-label" for="s-theme-color" data-i18n="themeColor">Colours</label><select id="s-theme-color" class="form-input"><option value="signature" data-i18n="lookSignature">Signature, beige and grey</option><option value="rose" data-i18n="lookRose">Rose gold</option><option value="pearl" data-i18n="lookPearl">Pearl, white and gold</option></select></div>
+                        <div class="form-group"><label class="form-label" for="s-theme-color" data-i18n="themeColor">Colours</label><select id="s-theme-color" class="form-input"><option value="signature" data-i18n="lookSignature">Signature, wine and blush</option><option value="rose" data-i18n="lookRose">Rose gold</option><option value="pearl" data-i18n="lookPearl">Pearl, white and gold</option></select></div>
                         <div class="form-group"><label class="form-label" for="s-theme-texture" data-i18n="themeTexture">Background pattern</label><select id="s-theme-texture" class="form-input"><option value="noise" data-i18n="textureNoise">Fine grain</option><option value="floral" data-i18n="textureFloral">Floral</option><option value="marble" data-i18n="textureMarble">Marble</option><option value="none" data-i18n="textureNone">Plain</option></select></div>
                     </div>
                     <p class="form-hint" data-i18n="lookHint">This page shows the change now. Customers see it after you save.</p>
@@ -367,11 +367,11 @@
 
 <script src="js/firebase-config.js"></script>
 <script src="js/supabase-config.js"></script>
-<script src="r2/js/i18n.js"></script>
-<script src="r2/js/i18n-admin.js"></script>
-<script src="r2/js/core.js"></script>
-<script src="r2/js/auth.js"></script>
-<script src="r2/js/admin-settings.js"></script>
-<script src="r2/js/admin.js"></script>
+<script src="r3/js/i18n.js"></script>
+<script src="r3/js/i18n-admin.js"></script>
+<script src="r3/js/core.js"></script>
+<script src="r3/js/auth.js"></script>
+<script src="r3/js/admin-settings.js"></script>
+<script src="r3/js/admin.js"></script>
 </body>
 </html>

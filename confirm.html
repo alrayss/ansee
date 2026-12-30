@@ -16,7 +16,7 @@
         };
         var broken = false, started = false;
         // early.js only sets colors before the first paint, the page works without it
-        function ours(address) { return /(^|\/)r2\//.test(address || '') && !/early\.js/.test(address); }
+        function ours(address) { return /(^|\/)r3\//.test(address || '') && !/early\.js/.test(address); }
         addEventListener('error', function (e) {
             if (started) return;
             var el = e.target, address = el && el.getAttribute ? el.getAttribute('src') || el.getAttribute('href') : e.filename;
@@ -45,12 +45,12 @@
             root.dir = t.dir;
             Array.prototype.forEach.call(document.body.children, function (el) { el.style.setProperty('display', 'none', 'important'); el.inert = true; });
             box.id = 'page-stopped';
-            box.style.cssText = 'position:fixed;inset:0;z-index:99999;overflow:auto;padding:64px 20px;background:#F3EFEA;color:#1A1A19;font:16px/1.7 system-ui,sans-serif;text-align:start';
+            box.style.cssText = 'position:fixed;inset:0;z-index:99999;overflow:auto;padding:64px 20px;background:#FBF5F4;color:#1A1A19;font:16px/1.7 system-ui,sans-serif;text-align:start';
             function add(tag, words, style) { var el = document.createElement(tag); el.textContent = words; el.style.cssText = 'display:block;max-width:32rem;margin:0 auto 16px;' + style; box.appendChild(el); return el; }
             var title = add('h1', t.title, 'font-size:1.5rem;line-height:1.4;font-weight:600;color:#1A1A19;outline:none');
             add('p', t.body, 'color:#1A1A19');
             add('p', t.later, 'color:#1A1A19');
-            var button = add('button', t.button, 'width:100%;min-height:52px;margin-top:24px;border:0;border-radius:6px;background:#33332F;color:#fff;font:600 16px system-ui,sans-serif;cursor:pointer');
+            var button = add('button', t.button, 'width:100%;min-height:52px;margin-top:24px;border:0;border-radius:6px;background:#5F1028;color:#fff;font:600 16px system-ui,sans-serif;cursor:pointer');
             button.type = 'button';
             button.onclick = function () { location.reload(); };
             document.body.appendChild(box);
@@ -59,8 +59,8 @@
         });
     })();
     </script>
-    <script src="r2/js/early.js"></script>
-    <link rel="stylesheet" href="r2/css/style.css">
+    <script src="r3/js/early.js"></script>
+    <link rel="stylesheet" href="r3/css/style.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
@@ -74,8 +74,8 @@
 </main>
 <div id="toast-container" class="toast-container"></div>
 <script src="js/supabase-config.js"></script>
-<script src="r2/js/i18n.js"></script>
-<script src="r2/js/core.js"></script>
-<script src="r2/js/confirm.js"></script>
+<script src="r3/js/i18n.js"></script>
+<script src="r3/js/core.js"></script>
+<script src="r3/js/confirm.js"></script>
 </body>
 </html>

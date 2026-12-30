@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#1A1A19" media="(prefers-color-scheme: dark)">
-    <meta name="theme-color" content="#F3EFEA" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#5F1028" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#5F1028" media="(prefers-color-scheme: light)">
     <meta name="description" content="Book nail services at Ansee Nail Care in Khorfakkan, Sharjah.">
     <title>Ansee Nail Care | Khorfakkan</title>
     <script>
@@ -17,7 +17,7 @@
         };
         var broken = false, started = false;
         // early.js only sets colors before the first paint, the page works without it
-        function ours(address) { return /(^|\/)r2\//.test(address || '') && !/early\.js/.test(address); }
+        function ours(address) { return /(^|\/)r3\//.test(address || '') && !/early\.js/.test(address); }
         addEventListener('error', function (e) {
             if (started) return;
             var el = e.target, address = el && el.getAttribute ? el.getAttribute('src') || el.getAttribute('href') : e.filename;
@@ -46,12 +46,12 @@
             root.dir = t.dir;
             Array.prototype.forEach.call(document.body.children, function (el) { el.style.setProperty('display', 'none', 'important'); el.inert = true; });
             box.id = 'page-stopped';
-            box.style.cssText = 'position:fixed;inset:0;z-index:99999;overflow:auto;padding:64px 20px;background:#F3EFEA;color:#1A1A19;font:16px/1.7 system-ui,sans-serif;text-align:start';
+            box.style.cssText = 'position:fixed;inset:0;z-index:99999;overflow:auto;padding:64px 20px;background:#FBF5F4;color:#1A1A19;font:16px/1.7 system-ui,sans-serif;text-align:start';
             function add(tag, words, style) { var el = document.createElement(tag); el.textContent = words; el.style.cssText = 'display:block;max-width:32rem;margin:0 auto 16px;' + style; box.appendChild(el); return el; }
             var title = add('h1', t.title, 'font-size:1.5rem;line-height:1.4;font-weight:600;color:#1A1A19;outline:none');
             add('p', t.body, 'color:#1A1A19');
             add('p', t.later, 'color:#1A1A19');
-            var button = add('button', t.button, 'width:100%;min-height:52px;margin-top:24px;border:0;border-radius:6px;background:#33332F;color:#fff;font:600 16px system-ui,sans-serif;cursor:pointer');
+            var button = add('button', t.button, 'width:100%;min-height:52px;margin-top:24px;border:0;border-radius:6px;background:#5F1028;color:#fff;font:600 16px system-ui,sans-serif;cursor:pointer');
             button.type = 'button';
             button.onclick = function () { location.reload(); };
             document.body.appendChild(box);
@@ -60,8 +60,8 @@
         });
     })();
     </script>
-    <script src="r2/js/early.js"></script>
-    <link rel="stylesheet" href="r2/css/style.css">
+    <script src="r3/js/early.js"></script>
+    <link rel="stylesheet" href="r3/css/style.css">
     <link rel="manifest" href="manifest.json">
     <!-- Firebase -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -94,23 +94,27 @@
     <div id="view-home">
         <div id="global-banner" class="global-banner" role="status"></div>
 
-        <div class="split front">
-            <section class="hero">
+        <section class="hero">
+            <div class="hero-text">
                 <h1 class="hero-title" data-i18n="heroTitle">Nail care in Khorfakkan</h1>
                 <p class="hero-task" data-i18n="heroTask">Choose a service, pick a day and time, and keep your entry pass on your phone.</p>
                 <button type="button" class="btn btn-gold btn-lg" data-act="book" data-i18n="heroCTA">Book an appointment</button>
-            </section>
+            </div>
+            <div class="wheel-box">
+                <div class="wheel" id="wheel" role="group" data-i18n-label="tryColor"></div>
+                <p class="wheel-hint" data-i18n="tryColor">Tap a colour to try it on the page</p>
+            </div>
+        </section>
 
-            <section aria-labelledby="services-title">
+        <section class="band services" aria-labelledby="services-title">
                 <h2 class="section-title" id="services-title" data-i18n="servicesTitle">Services and prices</h2>
                 <p class="section-subtitle" data-i18n="servicesSub">Choose a service to start your booking.</p>
                 <div class="service-list" id="services-grid"></div>
                 <!-- an older saved app.js still writes the number of services here -->
                 <span id="stat-svc" hidden></span>
-            </section>
-        </div>
+        </section>
 
-        <section class="split" aria-labelledby="how-title">
+        <section class="band" aria-labelledby="how-title">
             <h2 class="section-title" id="how-title" data-i18n="howTitle">How booking works</h2>
             <ol class="how-list">
                 <li data-i18n="howStep1">Choose a service and sign in with your phone number.</li>
@@ -119,7 +123,7 @@
             </ol>
         </section>
 
-        <section class="split location" aria-labelledby="location-title">
+        <section class="band location" aria-labelledby="location-title">
             <div class="location-info">
                 <h2 class="section-title" id="location-title" data-i18n="location">Location</h2>
                 <p class="location-line"><span data-icon="pin"></span><span data-i18n="addressText">Khorfakkan, Sharjah, UAE</span></p>
@@ -132,7 +136,7 @@
         </section>
 
         <footer class="footer">
-            <p class="footer-brand"><span data-i18n="brand">Ansee Nail Care</span></p>
+            <p class="footer-brand" data-i18n="brandShort">Ansee</p>
             <p data-i18n="rights">© 2024 Ansee Nail Care. All rights reserved.</p>
         </footer>
     </div>
@@ -254,10 +258,10 @@
 
 <script src="js/firebase-config.js"></script>
 <script src="js/supabase-config.js"></script>
-<script src="r2/js/i18n.js"></script>
-<script src="r2/js/core.js"></script>
-<script src="r2/js/auth.js"></script>
-<script src="r2/js/wizard.js"></script>
-<script src="r2/js/app.js"></script>
+<script src="r3/js/i18n.js"></script>
+<script src="r3/js/core.js"></script>
+<script src="r3/js/auth.js"></script>
+<script src="r3/js/wizard.js"></script>
+<script src="r3/js/app.js"></script>
 </body>
 </html>
