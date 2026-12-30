@@ -1,0 +1,17 @@
+{
+  "name": "Ansee Admin",
+  "short_name": "Ansee Admin",
+  "start_url": "admin.html",
+  "scope": "admin.html",
+  "display": "standalone",
+  "background_color": "#1A1A19",
+  "theme_color": "#1A1A19",
+  "description": "لوحة تحكم صالون إنسي",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/1946/1946488.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

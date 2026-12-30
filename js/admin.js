@@ -477,8 +477,9 @@ disable_eta: document.getElementById('svc-disable-eta').value.trim(),
 
     // ====== SETTINGS ======
     async loadSettings() {
+        this.savedForm = null;
         const { data } = await db.from('settings').select('*');
-        if (!data) return;
+        if (!data?.length) return;
         const m = {}; data.forEach(s => m[s.key] = s.value);
 this.renderWeeklyScheduleUI();
 const schedule = JSON.parse(m.weekly_schedule_json || '{}');
@@ -516,6 +517,8 @@ document.getElementById('s-cap-gen').value = m.cap_general || '3';
         document.getElementById('s-banner-text').value = m.banner_text || '';
 document.getElementById('s-banner-type').value = m.banner_type || 'info';
 document.getElementById('s-banner-active').value = m.banner_active || 'false';
+        // Snapshot the form, including its defaults. Missing keys are not edits.
+        this.savedForm = new Map(this.settingsFields().map(s => [s.key, s.value]));
     },
 
     async factoryReset() {
@@ -535,7 +538,7 @@ document.getElementById('s-banner-active').value = m.banner_active || 'false';
         this.refresh();
     },
 
-    async saveSettings() {
+    settingsFields() {
 
         const schedule = {};
 ['mon','tue','wed','thu','fri','sat','sun'].forEach(day => {
@@ -569,13 +572,30 @@ document.getElementById('s-banner-active').value = m.banner_active || 'false';
             { key: 'banner_text', value: document.getElementById('s-banner-text').value },
 { key: 'banner_type', value: document.getElementById('s-banner-type').value },
 { key: 'banner_active', value: document.getElementById('s-banner-active').value },
-            { key: 'global_capacity', value: document.getElementById('s-global-cap')?.value || '1' },
             { key: 'theme_texture', value: document.getElementById('s-theme-texture')?.value || 'noise' }
         ];
-        for (const u of updates) {
-            await db.from('settings').upsert({ key: u.key, value: u.value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
-        }
-        AdminPage.toast(I18n.t('settingsSaved'), 'success');
+        return updates;
+    },
+
+    async saveSettings() {
+        const saved = this.savedForm;
+        const failed = () => AdminPage.toast(I18n.current === 'ar' ? 'تعذّر التحقق من الحفظ. راجع الإعدادات.' : 'Could not verify the save. Review settings.', 'error');
+        if (this.savingSettings) return;
+        if (!saved) return failed();
+        const changed = this.settingsFields().filter(s => saved.get(s.key) !== s.value);
+        if (!changed.length) return;
+        this.savingSettings = true;
+        try {
+            const now = new Date().toISOString();
+            const { data, error } = await db.from('settings').upsert(
+                changed.map(s => ({ ...s, updated_at: now })), { onConflict: 'key' }
+            ).select('key, value');
+            if (error || saved !== this.savedForm || data?.length !== changed.length ||
+                !changed.every(s => data.some(row => row.key === s.key && row.value === s.value))) return failed();
+            changed.forEach(s => saved.set(s.key, s.value));
+            AdminPage.toast(I18n.t('settingsSaved'), 'success');
+        } catch { failed(); }
+        finally { this.savingSettings = false; }
     },
 
     // ====== AUDIT ======

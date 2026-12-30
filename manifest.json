@@ -1,11 +1,12 @@
 {
-  "name": "Ency Admin Panel",
-  "short_name": "Ency Admin",
-  "start_url": "/admin.html",
+  "name": "Ansee Nail Care",
+  "short_name": "Ansee",
+  "start_url": "index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0A0A0A",
-  "theme_color": "#D4A373",
-  "description": "لوحة تحكم صالون إنسي",
+  "background_color": "#1A1A19",
+  "theme_color": "#1A1A19",
+  "description": "Book nail services at Ansee Nail Care in Khorfakkan. إنسي للعناية بالأظافر",
   "icons": [
     {
       "src": "https://cdn-icons-png.flaticon.com/512/1946/1946488.png",

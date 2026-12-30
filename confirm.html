@@ -1,42 +1,81 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="dark">
+<html lang="en" dir="ltr" data-theme="dark" data-theme-color="signature">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Confirm Booking | Ency</title>
-    <link rel="stylesheet" href="css/style.css">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <meta name="robots" content="noindex">
+    <meta name="referrer" content="no-referrer">
+    <title>Your booking | Ansee Nail Care</title>
+    <script>
+    // If a script or style of this release does not arrive, the page stops here and says so.
+    // It must stay inside the page, because any separate file could be the missing one.
+    (function () {
+        var text = {
+            en: { dir: 'ltr', title: 'This page did not load fully', body: 'Your booking has not been confirmed or canceled from this page. Reload it to try again.', later: 'If you see this again, try in a few minutes.', button: 'Reload the page' },
+            ar: { dir: 'rtl', title: 'لم تُحمَّل الصفحة كاملة', body: 'لم يُؤكَّد حجزك ولم يُلغَ من هذه الصفحة. أعيدي تحميلها للمحاولة مرة أخرى.', later: 'إذا ظهرت هذه الرسالة مرة أخرى، حاولي بعد دقائق.', button: 'إعادة تحميل الصفحة' }
+        };
+        var broken = false, started = false;
+        // early.js only sets colors before the first paint, the page works without it
+        function ours(address) { return /(^|\/)r2\//.test(address || '') && !/early\.js/.test(address); }
+        addEventListener('error', function (e) {
+            if (started) return;
+            var el = e.target, address = el && el.getAttribute ? el.getAttribute('src') || el.getAttribute('href') : e.filename;
+            if (ours(address)) broken = true;
+        }, true);
+        ['click', 'submit'].forEach(function (type) {
+            addEventListener(type, function (e) {
+                if (!broken || (e.target.closest && e.target.closest('#page-stopped'))) return;
+                e.preventDefault();
+                e.stopImmediatePropagation();
+            }, true);
+        });
+        // registered first, so it can stop the page scripts before they start
+        document.addEventListener('DOMContentLoaded', function (e) {
+            started = true;
+            document.querySelectorAll('link[rel="stylesheet"]').forEach(function (link) {
+                if (!ours(link.getAttribute('href'))) return;
+                try { if (!link.sheet.cssRules.length) broken = true; } catch (err) { broken = true; }
+            });
+            if (!broken) return;
+            e.stopImmediatePropagation();
+            var lang = 'en';
+            try { if (localStorage.getItem('ency_lang') === 'ar') lang = 'ar'; } catch (err) {}
+            var t = text[lang], root = document.documentElement, box = document.createElement('main');
+            root.lang = lang;
+            root.dir = t.dir;
+            Array.prototype.forEach.call(document.body.children, function (el) { el.style.setProperty('display', 'none', 'important'); el.inert = true; });
+            box.id = 'page-stopped';
+            box.style.cssText = 'position:fixed;inset:0;z-index:99999;overflow:auto;padding:64px 20px;background:#F3EFEA;color:#1A1A19;font:16px/1.7 system-ui,sans-serif;text-align:start';
+            function add(tag, words, style) { var el = document.createElement(tag); el.textContent = words; el.style.cssText = 'display:block;max-width:32rem;margin:0 auto 16px;' + style; box.appendChild(el); return el; }
+            var title = add('h1', t.title, 'font-size:1.5rem;line-height:1.4;font-weight:600;color:#1A1A19;outline:none');
+            add('p', t.body, 'color:#1A1A19');
+            add('p', t.later, 'color:#1A1A19');
+            var button = add('button', t.button, 'width:100%;min-height:52px;margin-top:24px;border:0;border-radius:6px;background:#33332F;color:#fff;font:600 16px system-ui,sans-serif;cursor:pointer');
+            button.type = 'button';
+            button.onclick = function () { location.reload(); };
+            document.body.appendChild(box);
+            title.tabIndex = -1;
+            title.focus();
+        });
+    })();
+    </script>
+    <script src="r2/js/early.js"></script>
+    <link rel="stylesheet" href="r2/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
-    <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;">
-        <div style="max-width:400px;width:100%;text-align:center;" id="cc">
-            <div class="spinner" style="margin:0 auto;"></div>
-            <p class="text-caption mt-4">Processing...</p>
-        </div>
+<main class="confirm-page">
+    <div class="confirm-top">
+        <a href="index.html" class="nav-brand"><span data-i18n="brand">Ansee Nail Care</span></a>
+        <button type="button" class="nav-btn nav-lang" data-act="lang" data-i18n="toggleLang">العربية</button>
     </div>
-    <script src="js/supabase-config.js"></script>
-    <script>
-    (async()=>{
-        const p=new URLSearchParams(location.search), token=p.get('token'), action=p.get('action'), c=document.getElementById('cc');
-        if(!token||!action){c.innerHTML='<div style="font-size:3rem;">⚠️</div><h2 style="color:var(--danger);margin-top:16px;">Invalid Link</h2>';return;}
-        try{
-            const fn=action==='confirm'?'confirm_via_link':'cancel_via_link';
-            const{data}=await supabase.rpc(fn,{p_qr_token:token});
-            if(data?.success){
-                if(action==='confirm'){
-                    c.innerHTML='<div class="confirm-icon" style="margin:0 auto 24px;">✓</div><h2 style="color:var(--success);font-weight:300;">Booking Confirmed!</h2><p class="text-caption mt-2 mb-4">Here is your entry QR:</p><div class="qr-container" style="display:inline-block;"><div id="cqr"></div></div><div class="screenshot-hint mt-4">📸 Screenshot this QR</div>';
-                    setTimeout(()=>{new QRCode(document.getElementById('cqr'),{text:token,width:200,height:200,colorDark:'#0A0A0A',colorLight:'#FFFFFF',correctLevel:QRCode.CorrectLevel.H});},100);
-                } else {
-                    c.innerHTML='<div style="font-size:3rem;margin-bottom:16px;">👋</div><h2 style="font-weight:300;">Booking Canceled</h2><p class="text-caption mt-2">Your slot has been freed.</p><a href="index.html" class="btn btn-outline mt-4">Visit Ency</a>';
-                }
-            } else {
-                c.innerHTML=`<div style="font-size:3rem;margin-bottom:16px;">⚠️</div><h2 style="color:var(--warning);font-weight:300;">Already Processed</h2><p class="text-caption mt-2">${data?.error||'This booking was already handled.'}</p>`;
-            }
-        }catch(e){
-            c.innerHTML='<div style="font-size:3rem;margin-bottom:16px;">❌</div><h2 style="color:var(--danger);">Error</h2><p class="text-caption mt-2">Something went wrong.</p>';
-        }
-    })();
-    </script>
+    <div id="cc" class="confirm-card" aria-live="polite"></div>
+</main>
+<div id="toast-container" class="toast-container"></div>
+<script src="js/supabase-config.js"></script>
+<script src="r2/js/i18n.js"></script>
+<script src="r2/js/core.js"></script>
+<script src="r2/js/confirm.js"></script>
 </body>
 </html>
